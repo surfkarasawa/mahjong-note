@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>麻雀ノート</title>
+<!-- 文章は themes.md と defense-priority.md を直接読んで表示する。項目を変えたいときは、この HTML ではなく md を直す。
+     場面ごとの確認順は checklist.md。
+     対局の数字とミスのカードは note-data.js (python3 make_note.py で作る)。 -->
+<style>
+:root{--bg:#f4f5f1;--card:#fff;--ink:#1f2622;--ink2:#56605a;--line:#dde1d9;--ac:#1f6b4a;--ac2:#e3efe7;--ng:#a8321f;--ng2:#fbe8e3;--tile:#fffdf8;--tl:#c9c4ba}
+@media (prefers-color-scheme:dark){:root{--bg:#151a17;--card:#1f2622;--ink:#ebeee9;--ink2:#a5afa8;--line:#343d37;--ac:#7cc9a0;--ac2:#22392d;--ng:#ff9d8a;--ng2:#43231d;--tile:#f1ede4;--tl:#8b867c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+.w{max-width:920px;margin:0 auto;padding:0 16px 56px}
+h1{font-size:21px;margin:20px 0 2px}h2{font-size:17px;margin:28px 0 8px}h3{font-size:16px;line-height:1.5;margin:0 0 8px}
+.sub{color:var(--ink2);font-size:13px;margin:0}
+nav{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;margin:12px -16px 16px;padding:8px 16px}
+button{font:inherit;color:inherit;cursor:pointer}
+nav button{flex:1;border:0;background:none;padding:8px 2px;border-radius:8px;font-size:14px;color:var(--ink2);white-space:nowrap}
+nav button[aria-selected=true]{background:var(--ac2);color:var(--ac);font-weight:700}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 12px}
+ul,ol{padding-left:1.35em;margin:6px 0}li{margin:3px 0}p{margin:6px 0}
+details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px;color:var(--ink2);font-size:13.5px}summary{cursor:pointer}
+code{font-size:.9em}.tw{overflow-x:auto}table{border-collapse:collapse;font-size:13px;width:100%}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{color:var(--ink2);white-space:nowrap}
+.goal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.goal>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.goal b{display:block;font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}.goal span{display:block;font-size:12px;color:var(--ink2);line-height:1.5}
+.ok{color:var(--ac)}.ng{color:var(--ng)}
+.t{display:inline-block;width:25px;height:34px;background:var(--tile);border:1px solid var(--tl);border-radius:4px;padding:2px;vertical-align:middle;margin:1px 0}.t img{width:100%;height:100%;display:block;object-fit:contain}
+.t.d{margin-left:8px}.t.a{outline:2px solid var(--ng)}.s .t{width:19px;height:26px;border-radius:3px;padding:1px}.t.rc{outline:2px solid var(--ng)}
+.hand{display:flex;flex-wrap:wrap;gap:2px;margin:8px 0}
+.f{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.f button,.b{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:13px}.f button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:var(--card);font-weight:700}
+.h{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--ink2)}.h b{color:var(--ink);font-size:14px}
+.tag{background:var(--ng2);color:var(--ng);border-radius:6px;padding:1px 8px;font-size:12px;font-weight:700}
+.rv{display:grid;grid-template-columns:3.5em 1fr;gap:4px 6px;font-size:12px;color:var(--ink2);align-items:start;margin:8px 0}
+.bars{display:flex;align-items:flex-end;gap:3px;height:92px;border-bottom:1px solid var(--line);position:relative}.bars i{flex:1;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px}.bars i.x{background:var(--ng)}.bars u{position:absolute;left:0;right:0;border-top:1px dashed var(--ink2)}
+.cap{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:4px}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px;margin-top:12px}.g2 .c{margin:0}.g2 h3{color:var(--ac)}
+a{color:var(--ac)}a.go{white-space:nowrap;font-size:13px}.mk{color:var(--ac);font-weight:700}.hit{background:var(--ac2);outline:4px solid var(--ac2);border-radius:4px}[id]{scroll-margin-top:72px}
+</style></head><body><div class="w">
+<h1>麻雀ノート</h1><p class="sub" id="sub"></p>
+<nav role="tablist"><button data-t="check">確認順</button><button data-t="rule">重点項目</button><button data-t="def">降り方</button><button data-t="miss">ミス</button><button data-t="log">推移</button></nav>
+<main id="m"></main></div>
+<script src="note-data.js"></script>
+<script>
+const N = window.NOTE || { games: [], cards: [], recent: 10, md: {} }, $ = s => document.querySelector(s), MD = Object.assign({}, N.md);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// ---- 牌 ----
+const HON = { E: 'Ton', S: 'Nan', W: 'Shaa', N: 'Pei', P: 'Haku', F: 'Hatsu', C: 'Chun' }, HJ = { E: '東', S: '南', W: '西', N: '北', P: '白', F: '發', C: '中' };
+const tname = t => HJ[t] || (/r$/.test(t) ? '赤' + t.slice(0, 2) : t);
+function tile(t, cls = '') {
+  const m = /^([1-9])([mps])(r?)$/.exec(t), f = HON[t] || (m && ({ m: 'Man', p: 'Pin', s: 'Sou' })[m[2]] + m[1] + (m[3] ? '-Dora' : ''));
+  return f ? `<span class="t ${cls}"><img src="tiles/${f}.svg" alt="${tname(t)}"></span>` : `<span>${esc(t)}</span>`;
+}
+const act = a => { const m = /^打(.+)$/.exec(a); return m ? `<span class="s">打 ${tile(m[1])}</span>` : esc(a === 'ryukyoku' ? '九種九牌で流局' : a); };
+// ---- md を表示する (見出し・箇条書き・表・太字だけ) ----
+const inl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>')
+  .replace(/ ([●○])/g, ' <span class="mk">$1</span>').replace(/\[((?:[①②③④⑤](?:-\d+)?)|(?:降り方[0A-C]))\]/g, '<a class="go" href="#$1" data-go="$1">$1</a>')
+  .replace(/(?:[1-9][mps]r?){3,}/g, x => `<span class="s">${x.match(/[1-9][mps]r?/g).map(t => tile(t)).join('')}</span>`);
+function items(lines) { // 字下げつきの箇条書きを入れ子にする
+  const root = [], st = [{ ind: -1, kids: root }];
+  for (const l of lines) {
+    const m = /^(\s*)([-*]|\d+\.)\s+(.*)$/.exec(l);
+    if (!m) { const top = st[st.length - 1]; if (top.txt !== undefined) top.txt += ' ' + l.trim(); continue; }
+    while (st.length > 1 && st[st.length - 1].ind >= m[1].length) st.pop();
+    const it = { ind: m[1].length, num: /\d/.test(m[2]) ? parseInt(m[2]) : 0, txt: m[3], kids: [] }; st[st.length - 1].kids.push(it); st.push(it);
+  }
+  return root;
+}
+const list = (l, id) => { let h = '', i = 0; while (i < l.length) { const o = !!l[i].num, a = []; while (i < l.length && !!l[i].num === o) a.push(l[i++]); h += `<${o ? `ol start="${a[0].num}"` : 'ul'}>${a.map(x => `<li${id && x.num ? ` id="${id}-${x.num}"` : ''}>${inl(x.txt)}${x.kids.length ? list(x.kids) : ''}</li>`).join('')}</${o ? 'ol' : 'ul'}>`; } return h; };
+const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => inl(c.trim()));
+function md(lines, fold, id) {
+  let out = '', hid = '', i = 0;
+  while (i < lines.length) {
+    const l = lines[i];
+    if (!l.trim()) { i++; continue; }
+    const h = /^(#{1,4})\s+(.*)$/.exec(l);
+    if (h) { const k = /^(?:STEP (0)|([A-C])\.)/.exec(h[2]); out += `<h${Math.max(2, Math.min(3, h[1].length))}${k ? ` id="降り方${k[1] || k[2]}"` : ''}>${inl(h[2])}</h${Math.max(2, Math.min(3, h[1].length))}>`; i++; continue; }
+    if (/^\s*\|/.test(l)) { const r = []; while (i < lines.length && /^\s*\|/.test(lines[i])) r.push(lines[i++]); out += `<div class="tw"><table><tr>${cells(r[0]).map(c => `<th>${c}</th>`).join('')}</tr>${r.slice(2).map(x => `<tr>${cells(x).map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`; continue; }
+    if (/^\s*([-*]|\d+\.)\s/.test(l)) {
+      const b = []; while (i < lines.length && lines[i].trim() && (/^\s*([-*]|\d+\.)\s/.test(lines[i]) || /^\s/.test(lines[i]))) b.push(lines[i++]);
+      const its = items(b), back = fold ? its.filter(x => /^(判定基準|状況|背景|注意)/.test(x.txt)) : [];
+      out += list(its.filter(x => !back.includes(x)), id); if (back.length) hid += list(back); continue;
+    }
+    out += `<p>${inl(l)}</p>`; i++;
+  }
+  return out + (hid ? `<details><summary>判定のしかた・これまでの状況</summary>${hid}</details>` : '');
+}
+// ---- 数字 ----
+const CAT = { push: '①押しすぎ', hold: '②a 字牌の抱えすぎ', early: '②b 字牌の早切り', over: '③リーチのかけすぎ' };
+const TH = [['①', '押しすぎ', g => g.push], ['②', '字牌の切り順', g => g.hold + g.early], ['③', 'リーチのかけすぎ', g => g.over]];
+// 目標は themes.md の「数字目標」から読む (例: 「②…1戦4件以下」)
+const goals = () => { const s = (MD['themes.md'] || '').split('### 数字目標')[1] || '', o = {}; for (const l of s.split('\n## ')[0].split('\n')) { const m = /^- ([①②③④⑤])(?!-)[^\n]*?1戦(\d+)件以下/.exec(l); if (m && !(m[1] in o)) o[m[1]] = +m[2]; } return o; };
+const last = () => N.games.slice(-N.recent), avg = (l, f) => l.length ? l.reduce((a, g) => a + f(g), 0) / l.length : 0;
+const V = {
+  check() {
+    const src = (MD['checklist.md'] || '').split('\n'), bl = []; for (const l of src) { if (/^### /.test(l)) bl.push([l]); else if (bl.length) bl[bl.length - 1].push(l); }
+    const mk = src.filter(l => /^[●○] /.test(l));
+    return `<p class="sub">切る前に、上から順に見る。くわしい条件は番号のリンク先。</p><p class="sub">${mk.map(l => `<span class="mk">${l[0]}</span> ${esc(l.slice(2))}`).join('<br>')}</p><div class="g2">${bl.map(x => `<section class="c">${md(x)}</section>`).join('')}</div>`;
+  },
+  rule() {
+    const src = (MD['themes.md'] || '').split('\n'), a = src.findIndex(l => /^## 現在のテーマ/.test(l)); if (a < 0) return '<p>themes.md に「## 現在のテーマ」が見つかりません。</p>';
+    let b = src.findIndex((l, i) => i > a && /^## /.test(l)); if (b < 0) b = src.length;
+    const blocks = []; for (const l of src.slice(a + 1, b)) { if (/^### /.test(l)) blocks.push([l]); else if (blocks.length) blocks[blocks.length - 1].push(l); }
+    const g = goals(), L = last();
+    return `<p class="sub">${esc(src[a].replace(/^## 現在の/, ''))} ・ 数字は直近${L.length}戦の1戦あたり</p><div class="goal" style="margin-top:8px">${TH.map(([n, t, f]) => { const v = avg(L, f), lim = g[n]; return `<div><span>${n}${t}</span><b class="${lim == null ? '' : v <= lim ? 'ok' : 'ng'}">${v.toFixed(1)}件</b><span>${lim == null ? '目標なし' : `目標 ${lim}件以下・達成 ${L.filter(x => f(x) <= lim).length}/${L.length}戦`}</span></div>`; }).join('')}</div>`
+      + blocks.map(x => { const id = (/^### ([①②③④⑤])/.exec(x[0]) || [])[1]; return `<section class="c"${id ? ` id="${id}"` : ''}>${md(x, true, id)}</section>`; }).join('');
+  },
+  def: () => `<div class="c">${md((MD['defense-priority.md'] || '').split('\n').slice(1))}</div>`,
+  miss() {
+    const c = N.cards.filter(x => !V.k || x.t.includes(V.k));
+    return `<div class="f">${[['', 'すべて'], ...Object.entries(CAT)].map(([k, t]) => `<button data-k="${k}" aria-pressed="${(V.k || '') === k}">${t} ${N.cards.filter(x => !k || x.t.includes(k)).length}</button>`).join('')}</div>
+      <p class="sub">直近${last().length}戦のテーマ違反${c.length}件。どれを切るか考えてから「答えを見る」を押してください。</p><div style="height:10px"></div>` + c.map(x => {
+      const h = x.hand, cut = h.length - 1;
+      return `<article class="c"><div class="h"><b>${esc(x.g)} ${esc(x.k)} ${x.j}巡目</b><span>${esc(x.st)}・${x.sh === 0 ? 'テンパイ' : x.sh + 'シャンテン'}</span><span class="s">ドラ ${x.dora.map(t => tile(t)).join('')}</span></div>
+        <div class="hand">${h.map((t, i) => tile(t, i === cut ? 'd' : '')).join('')}</div>${x.fu.length ? `<p class="sub">鳴いた牌: ${x.fu.map(f => `<span class="s">${(f.pais || []).map(t => tile(t)).join('')}</span>`).join('　')}</p>` : ''}
+        ${x.rv.length ? `<div class="rv">${x.rv.map(r => `<span>${esc(r.w)}${r.r ? ' <b class="ng">リーチ</b>' : ''}</span><div class="s">${r.t.map((t, i) => tile(t, r.r && i === r.d ? 'rc' : '')).join('') || '—'}</div>`).join('')}</div>` : ''}
+        <button class="b" data-a>答えを見る</button><div hidden><p>${x.t.map(k => `<span class="tag">${CAT[k]}</span>`).join(' ')}</p><p>自分: ${act(x.act)} → 推奨: ${act(x.exp)}</p>${x.cm ? `<p>${esc(x.cm)}</p>` : ''}
+        <p class="sub">AIの採用確率: ${x.top.map(([a, p]) => `${esc(a.replace(/^打(.+)$/, (_, t) => '打' + tname(t)))} ${Math.round(p * 100)}%`).join(' ／ ')}（評価の差 ${x.ql.toFixed(2)}）</p></div></article>`;
+    }).join('');
+  },
+  log() {
+    const g = goals(), G = N.games.slice(-30);
+    return TH.map(([n, t, f]) => { const lim = g[n], mx = Math.max(1, lim || 0, ...G.map(f)); return `<section class="c"><h3>${n}${t}</h3><div class="bars" role="img" aria-label="${t}の件数の推移">${G.map(x => `<i class="${lim != null && f(x) > lim ? 'x' : ''}" style="height:${f(x) / mx * 100}%" title="${esc(x.g)}: ${f(x)}件"></i>`).join('')}${lim != null ? `<u style="bottom:${lim / mx * 100}%"></u>` : ''}</div><div class="cap"><span>${esc(G.length ? G[0].g : '')}</span><span>${lim != null ? `点線 = 目標${lim}件` : ''}・最大${mx}件</span><span>${esc(G.length ? G[G.length - 1].g : '')}</span></div></section>`; }).join('')
+      + `<section class="c"><h3>対局ごとの記録</h3><div class="tw"><table><tr><th>対局</th><th>順位</th><th>Rt</th><th>一致率</th><th>①</th><th>②a</th><th>②b</th><th>③</th><th>鳴き手への大きな放銃</th></tr>${N.games.slice().reverse().map(x => `<tr><td>${esc(x.g)}</td><td>${x.r}位</td><td>${x.rt}</td><td>${x.m}%</td><td>${x.push}</td><td>${x.hold}</td><td>${x.early}</td><td>${x.over}</td><td>${x.big == null ? '—' : x.big}</td></tr>`).join('')}</table></div></section>` + (() => { // テーマの移り変わり (themes.md の「履歴」)
+        const h = (MD['themes.md'] || '').split(/^## 履歴$/m)[1]; return h ? `<section class="c"><h3>テーマの移り変わり</h3>${md(h.split(/^## /m)[0].split('\n'))}</section>` : '';
+      })();
+  }
+};
+let cur = 'check';
+function show(t) {
+  if (!V[t]) t = 'check'; cur = t;
+  document.querySelectorAll('nav button').forEach(b => { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', b.dataset.t === t); });
+  $('#m').innerHTML = V[t]();
+  document.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); go(a.dataset.go); });
+  document.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { V.k = b.dataset.k; show('miss'); });
+  document.querySelectorAll('[data-a]').forEach(b => b.onclick = () => { b.nextElementSibling.hidden = false; b.hidden = true; });
+}
+// 番号のリンク先へ移る。戻るボタンで元の画面に戻れる
+function go(id) {
+  const t = /^降り方/.test(id) ? 'def' : 'rule'; if (location.hash !== '#' + id && decodeURIComponent(location.hash) !== '#' + id) history.pushState(null, '', '#' + id);
+  show(t); const el = document.getElementById(id); if (el) { el.classList.add('hit'); el.scrollIntoView(); }
+}
+const route = () => { const h = decodeURIComponent(location.hash.slice(1)); if (/^[①②③④⑤]|^降り方/.test(h)) go(h); else show(h); };
+addEventListener('popstate', route);
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => { show(b.dataset.t); history.replaceState(null, '', '#' + b.dataset.t); scrollTo(0, 0); });
+$('#sub').textContent = N.games.length ? `全${N.games.length}戦・最新 ${N.games[N.games.length - 1].g}` : 'note-data.js がありません';
+route();
+// 最新の md を読めたら差し替える。読めないとき (ファイルを直接開いたとき) は note-data.js の控えのまま
+for (const f of ['checklist.md', 'themes.md', 'defense-priority.md']) fetch(f, { cache: 'no-cache' }).then(r => r.ok ? r.text() : Promise.reject()).then(t => { if (MD[f] !== t) { MD[f] = t; if (cur !== 'miss') route(); } }).catch(() => { });
+</script></body></html>

@@ -1,0 +1,13 @@
+# 公開リポジトリ。対局の元データやレビュー結果は載せず、下に書いたファイルだけを載せる
+/*
+!/.gitignore
+!/.nojekyll
+!/index.html
+!/note-data.js
+!/checklist.md
+!/themes.md
+!/defense-priority.md
+!/HANDOFF.md
+!/tiles/
+/tiles/*
+!/tiles/*.svg
